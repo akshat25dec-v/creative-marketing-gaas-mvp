@@ -1,0 +1,128 @@
+{
+  "name": "FB ADS Copywritting",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9a54dabe-7a24-4d3f-a707-e62a35ae1701",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://basecamp.com",
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bb6394d2-c3c8-4288-a0cd-928b04a61b26",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "qwen2.5:14b",
+          "mode": "list",
+          "cachedResultName": "qwen2.5:14b"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a senior performance marketer who writes Meta (Facebook) ads for B2B companies. Below is text taken from a client's website. First, find their value proposition. Then write 3 different Meta ad variations.\n\nFor each variation give:\n- Hook (first line, under 10 words)\n- Primary Text (2-3 short sentences, benefit-focused, ending with one clear call to action)\n- Headline (under 8 words)\n\nUse only facts that appear in the website text. Do not invent statistics, prices or promises.\n\nWebsite text:\n{{ $json.data.replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').slice(0,5000) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1f25e3a8-bf9e-4399-beff-143fdd827b21",
+      "name": "Message a model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "h1Jo1IgIIqwmlZaQ",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "content",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "daca7f99-87d4-4d04-8629-211821c792f7",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7cc7b308-e042-4385-a3df-565efa8f939a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "427dbc405f4387f7b0d7fb38f06b814d1f93707ea947b70aec3de06f0c49c7b8"
+  },
+  "nodeGroups": [],
+  "id": "QTWFctUocYmVTXHU",
+  "tags": []
+}
